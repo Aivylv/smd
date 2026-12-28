@@ -69,6 +69,9 @@ export function WalletProvider({ children }) {
       localStorage.removeItem(LOGOUT_KEY);
       setAccount(result.address);
       setChainId(result.chainId);
+      if (result.networkError) {
+        setError(getWalletErrorMessage(result.networkError));
+      }
     });
 
   const switchChain = () =>

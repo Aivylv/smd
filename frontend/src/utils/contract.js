@@ -90,9 +90,16 @@ export async function connectWallet() {
     throw new Error('Tidak ada akun yang dipilih di MetaMask.');
   }
 
-  await switchNetwork();
+  // Tetap izinkan wallet terhubung meski pindah/tambah jaringan ditolak MetaMask
+  // (mis. RPC http:// ditolak wallet_addEthereumChain)
+  let networkError = null;
+  try {
+    await switchNetwork();
+  } catch (err) {
+    networkError = err;
+  }
 
-  // Provider dibuat setelah jaringan benar agar ethers tidak membaca chain lama
+  // Provider dibuat setelah percobaan pindah jaringan agar ethers membaca chainId terbaru
   const provider = new ethers.BrowserProvider(window.ethereum);
   const signer = await provider.getSigner();
   const chainId = await getCurrentChainId();
@@ -102,6 +109,7 @@ export async function connectWallet() {
     signer,
     address: accounts[0],
     chainId,
+    networkError,
   };
 }
 
