@@ -11,29 +11,42 @@ import { ethers } from 'ethers';
 import RoyaltyTable from '../components/RoyaltyTable';
 import PayRoyaltyForm from '../components/PayRoyaltyForm';
 import {
-  CONTRACT_ADDRESS,
   formatIpfsUrl,
   getExplorerUrl,
   getReadOnlyContract,
-  shortenAddress,
 } from '../utils/contract';
 
-function normalizeSong(raw, tokenId) {
-  const title = raw?.title ?? raw?.[0] ?? `Song #${tokenId}`;
-  const artist = raw?.artist ?? raw?.creator ?? raw?.[1] ?? "";
-  const audioUri = raw?.audioUri ?? raw?.audioURI ?? raw?.tokenUri ?? raw?.[2] ?? "";
-  const coverUri = raw?.coverUri ?? raw?.coverURI ?? raw?.[3] ?? "";
-  const rawCollabs = raw?.collaborators ?? raw?.splits ?? raw?.[4] ?? [];
+function normalizeSong(rawSong, rawCollabs, tokenId) {
+  const title = rawSong?.title ?? `Song #${tokenId}`;
+  const artist = rawSong?.artist ?? '';
+  const genre = rawSong?.genre ?? '';
+  const description = rawSong?.description ?? '';
+  const audioUri = rawSong?.audioURI ?? rawSong?.audioUri ?? '';
+  const coverUri = rawSong?.coverURI ?? rawSong?.coverUri ?? '';
+  const creator = rawSong?.creator ?? '';
 
-  const collaborators = Array.from(rawCollabs).map((c) => ({
-    account: c?.account ?? c?.wallet ?? c?.recipient ?? c?.[0] ?? "",
-    bps: Number(c?.bps ?? c?.shareBps ?? c?.share ?? c?.[1] ?? 0),
-  }));
+  const collaborators = Array.from(rawCollabs || []).map((c) => {
+    const wallet = c?.wallet ?? c?.account ?? c?.[0] ?? '';
+    const role = c?.role ?? c?.[1] ?? 'Kolaborator';
+    const shareBps = Number(c?.shareBps ?? c?.bps ?? c?.share ?? c?.[2] ?? 0);
+    return {
+      // Bentuk untuk PayRoyaltyForm
+      wallet,
+      role,
+      shareBps,
+      // Bentuk untuk RoyaltyTable
+      account: wallet,
+      bps: shareBps,
+    };
+  });
 
   return {
-    tokenId,
+    tokenId: rawSong?.tokenId?.toString?.() ?? String(tokenId),
     title,
     artist,
+    genre,
+    description,
+    creator,
     audioUrl: formatIpfsUrl(audioUri),
     coverUrl: formatIpfsUrl(coverUri),
     collaborators,
@@ -60,10 +73,13 @@ export default function SongDetail() {
       setLoading(true);
       setError("");
       try {
-        const contract = await getReadContract();
-        const rawSong = await contract.getSong(tokenId);
+        const contract = await getReadOnlyContract();
+        const [rawSong, rawCollabs] = await Promise.all([
+          contract.getSong(tokenId),
+          contract.getCollaborators(tokenId),
+        ]);
         if (!active) return;
-        setSong(normalizeSong(rawSong, tokenId));
+        setSong(normalizeSong(rawSong, rawCollabs, tokenId));
       } catch (err) {
         if (!active) return;
         setError(err?.shortMessage || err?.message || "Gagal memuat detail lagu.");
@@ -94,8 +110,8 @@ export default function SongDetail() {
 
       setPreviewLoading(true);
       try {
-        const contract = await getReadContract();
-        const amountWei = parseEther(simulationEth);
+        const contract = await getReadOnlyContract();
+        const amountWei = ethers.parseEther(simulationEth);
         const result = await contract.previewSplit(tokenId, amountWei);
         if (!active) return;
 
@@ -121,13 +137,13 @@ export default function SongDetail() {
   }, [song, tokenId, simulationEth]);
 
   const contractExplorerUrl = useMemo(
-    () => getExplorerAddressUrl(contractAddress),
+    () => getExplorerUrl('address', contractAddress),
     [contractAddress]
   );
 
-  const artistExplorerUrl = useMemo(
-    () => getExplorerAddressUrl(song?.artist),
-    [song?.artist]
+  const creatorExplorerUrl = useMemo(
+    () => getExplorerUrl('address', song?.creator),
+    [song?.creator]
   );
 
   if (loading) {
@@ -166,9 +182,9 @@ export default function SongDetail() {
               Kontrak di Explorer
             </a>
           )}
-          {artistExplorerUrl && (
+          {creatorExplorerUrl && (
             <a
-              href={artistExplorerUrl}
+              href={creatorExplorerUrl}
               target="_blank"
               rel="noreferrer"
               className="underline"
