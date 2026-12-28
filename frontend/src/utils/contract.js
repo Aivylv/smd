@@ -5,7 +5,7 @@ export const RPC_URL = import.meta.env.VITE_RPC_URL || 'http://10.64.24.101:8585
 export const CHAIN_ID = Number(import.meta.env.VITE_CHAIN_ID || 1912);
 export const HEX_CHAIN_ID = `0x${CHAIN_ID.toString(16)}`;
 export const CHAIN_NAME = import.meta.env.VITE_CHAIN_NAME || 'Jaringan Blockchain TI UMY';
-export const EXPLORER_URL = (import.meta.env.VITE_BLOCK_EXPLORER_URL || '').replace(/\/+$/, '');
+export const EXPLORER_URL = (import.meta.env.VITE_EXPLORER_URL || '').replace(/\/+$/, '');
 
 export const CONTRACT_ADDRESS =
   import.meta.env.VITE_CONTRACT_ADDRESS || '0x0000000000000000000000000000000000000000';

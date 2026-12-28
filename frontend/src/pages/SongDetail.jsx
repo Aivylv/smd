@@ -51,7 +51,7 @@ export default function SongDetail() {
   const [error, setError] = useState("");
 
   const contractAddress = import.meta.env.VITE_CONTRACT_ADDRESS;
-  const explorerBaseUrl = import.meta.env.VITE_BLOCK_EXPLORER_URL || "";
+  const explorerBaseUrl = import.meta.env.VITE_EXPLORER_URL || "";
 
   useEffect(() => {
     let active = true;
