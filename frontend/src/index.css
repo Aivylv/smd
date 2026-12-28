@@ -103,3 +103,40 @@
   color: #6b7280;
   border-top: 1px solid #e5e7eb;
 }
+
+/* Koneksi dompet (feat/wallet-auth) */
+.wallet-box {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.wallet-address {
+  font-weight: 600;
+}
+
+.btn-warning,
+.btn-warning:hover {
+  background-color: #b45309;
+}
+
+.btn-outline,
+.btn-outline:hover {
+  background-color: transparent;
+  border: 1px solid #6b7280;
+}
+
+.wallet-error {
+  flex-basis: 100%;
+  max-width: 22rem;
+  margin-left: auto;
+  text-align: right;
+  font-size: 0.8rem;
+  color: #fca5a5;
+}
+
+a.btn {
+  text-decoration: none;
+}
