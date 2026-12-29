@@ -1,10 +1,10 @@
 import { ethers } from 'ethers';
 import contractArtifact from '../abi/MusicRoyalty.json';
 
-export const RPC_URL = import.meta.env.VITE_RPC_URL || 'http://10.64.24.101:8585';
+export const RPC_URL = import.meta.env.VITE_RPC_URL || 'http://10.64.24.106:8585';
 export const CHAIN_ID = Number(import.meta.env.VITE_CHAIN_ID || 1912);
 export const HEX_CHAIN_ID = `0x${CHAIN_ID.toString(16)}`;
-export const CHAIN_NAME = import.meta.env.VITE_CHAIN_NAME || 'Jaringan Blockchain TI UMY';
+export const CHAIN_NAME = import.meta.env.VITE_CHAIN_NAME || 'CointmuDevnet';
 export const EXPLORER_URL = (import.meta.env.VITE_EXPLORER_URL || '').replace(/\/+$/, '');
 
 export const CONTRACT_ADDRESS =
@@ -63,7 +63,7 @@ export async function switchNetwork() {
             chainId: HEX_CHAIN_ID,
             chainName: CHAIN_NAME,
             rpcUrls: [RPC_URL],
-            nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+            nativeCurrency: { name: 'CointMU', symbol: 'CMU', decimals: 18 },
           },
         ],
       });
